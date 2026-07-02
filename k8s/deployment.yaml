@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bibliotheque-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bibliotheque-api
+  template:
+    metadata:
+      labels:
+        app: bibliotheque-api
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/OWNER/bibliotheque-api:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: bibliotheque-secrets
+                  key: database-url
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bibliotheque-api-service
+spec:
+  selector:
+    app: bibliotheque-api
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8000
+  type: ClusterIP
